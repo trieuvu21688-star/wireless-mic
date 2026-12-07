@@ -20,10 +20,11 @@
 
     <section class="panel">
       <h2>1. Chọn chế độ</h2>
-      <div class="modes">
-        <button class="mode active" id="senderMode">🎤 Điện thoại làm micro</button>
-        <button class="mode" id="receiverMode">🔊 Thiết bị nhận âm thanh</button>
-      </div>
+     <div class="modes">
+  <button class="mode active" id="senderMode">🎤 Điện thoại làm micro</button>
+  <button class="mode" id="receiverMode">🔊 Thiết bị nhận âm thanh</button>
+  <button class="mode" id="monitorMode">🎧 Tự nghe một điện thoại</button>
+</div>
       <p class="hint">Dùng một thiết bị phát micro và một hoặc nhiều thiết bị nhận trong cùng mã phòng.</p>
     </section>
 
@@ -65,6 +66,19 @@
     </section>
 
     <section class="panel">
+      <section class="panel hidden" id="monitorPanel">
+  <h2>3. Tự nghe trên một điện thoại</h2>
+  <div class="receiver">
+    <div class="soundicon">🎧</div>
+    <strong id="monitorLabel">Chưa bật tự nghe</strong>
+    <audio id="localMonitorAudio" autoplay playsinline></audio>
+    <button class="primary" id="monitorStart">Bật tự nghe</button>
+    <button class="secondary hidden" id="monitorStop">Tắt tự nghe</button>
+    <p class="hint">
+      Kết nối tai nghe Bluetooth với điện thoại trước khi bật.
+    </p>
+  </div>
+</section>
       <h2>Thiết bị trong phòng</h2>
       <ul id="peers"><li class="hint">Chưa có thiết bị nào.</li></ul>
     </section>

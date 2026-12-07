@@ -1,0 +1,8 @@
+{
+  "name": "wireless-mic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-platform wireless microphone PWA with WebRTC",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2", "ws": "^8.18.0" }
+}

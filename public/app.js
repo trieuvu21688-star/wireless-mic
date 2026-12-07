@@ -38,7 +38,7 @@ async function ensureMic(){
   if(localStream)return;
   localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false},video:false});
   audioContext=new (window.AudioContext||window.webkitAudioContext)();
-  sourceNode=audioContext.createMediaStreamSource(captureStream);gainNode=audioContext.createGain();gainNode.gain.value=Number($("gain").value)/100;
+  sourceNode=audioContext.createMediaStreamSource(localStream);gainNode=audioContext.createGain();gainNode.gain.value=Number($("gain").value)/100;
   const destination=audioContext.createMediaStreamDestination();sourceNode.connect(gainNode);gainNode.connect(destination);
   localStream=destination.stream;
 }
@@ -92,7 +92,7 @@ function renderPeers(){
 function disconnect(update=true){
   joined=false;micOn=false;
   for(const id of [...peerIds])closePeer(id);
-  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}\n  if(captureStream){captureStream.getTracks().forEach(t=>t.stop());captureStream=null}
+  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null} if(captureStream){captureStream.getTracks().forEach(t=>t.stop());captureStream=null}
   if(audioContext){audioContext.close().catch(()=>{});audioContext=null}
   if(socket){const s=socket;socket=null;s.close()}
   $("remoteAudio").srcObject=null;$("connect").classList.remove("hidden");$("connect").disabled=false;$("disconnect").classList.add("hidden");

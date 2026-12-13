@@ -34,6 +34,7 @@ export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | n
           <span>{fmt(cur)} / {fmt(dur)}</span>
           <button onClick={() => { const n = rate >= 2 ? 0.75 : rate + 0.25; setRate(n); if (ref.current) ref.current.playbackRate = n; }} className="rounded bg-slate-800 px-2 py-1 font-bold text-amber-400">{rate}x</button>
           <button onClick={() => setSleep((p) => (p === 0 ? 15 : p === 15 ? 30 : 0))} className="rounded bg-slate-800 px-2 py-1 flex items-center gap-1"><Moon className="h-3 w-3" />{sleep > 0 ? sleep + "p" : "Ngủ"}</button>
+          <button onClick={() => { if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(track.bookTitle + ". " + track.chapterTitle); u.lang = "vi-VN"; window.speechSynthesis.speak(u); setErr(""); } }} className="rounded bg-emerald-600 px-2 py-1 font-bold text-white hover:bg-emerald-500">🔊 Đọc AI</button>
           <button onClick={onClose} className="p-1 text-slate-400"><X className="h-4 w-4" /></button>
         </div>
       </div>

@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Play, Pause, RotateCcw, RotateCw, Moon, X } from "lucide-react";
 import { createClient } from "@/lib/supabase";
-export type ActiveTrack = { bookId: number; bookTitle: string; coverUrl: string; author: string; chapterId: number; chapterTitle: string; audioUrl: string; initialPos?: number };
+export type ActiveTrack = { bookId: number; bookTitle: string; coverUrl: string; author: string; chapterId: number; chapterTitle: string; audioUrl: string; content?: string; initialPos?: number };
 export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | null; onClose: () => void }) {
   const ref = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -14,7 +14,7 @@ export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | n
   const supabase = createClient();
   const speakNow = () => { if (!track) return; if (!("speechSynthesis" in window)) { setErr("Trình duyệt không hỗ trợ đọc tự động"); return; } window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`Đang phát sách ${track.bookTitle}. ${track.chapterTitle}`); const vs = window.speechSynthesis.getVoices(); const vi = vs.find(v => v.lang.includes("vi")); if (vi) u.voice = vi; window.speechSynthesis.speak(u); setErr("Đang đọc bằng giọng AI trình duyệt..."); };
   useEffect(() => {
-    if (!track || !ref.current) return;
+    if (!track || !ref.current) return; if (!track.audioUrl) { speakNow(); return; }
     const a = ref.current; a.src = track.audioUrl; a.currentTime = track.initialPos || 0; a.playbackRate = rate;
     setErr(""); a.play().then(() => setPlaying(true)).catch((e) => { setPlaying(false); setErr("Bấm nút Play màu vàng để bắt đầu nghe (" + e.name + ")"); });
   }, [track]);

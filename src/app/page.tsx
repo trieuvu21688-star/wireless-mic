@@ -45,6 +45,14 @@ export default function HomePage() {
     setChapters(data || []);
   }
 
+  function playNext() {
+    if (!track || chapters.length === 0) return;
+    const idx = chapters.findIndex((c) => c.id === track.chapterId);
+    if (idx >= 0 && idx + 1 < chapters.length) {
+      const b = books.find((x) => x.id === track.bookId) || selBook;
+      if (b) playCh(b, chapters[idx + 1]);
+    }
+  }
   function playCh(b: any, ch: any) {
     if (b.access_type === "vip" && !ch.is_preview && !isVip) { alert("Chương này dành cho Hội viên VIP!"); return; }
     const sv = progMap[b.id];
@@ -142,7 +150,7 @@ export default function HomePage() {
           </div>
         )}
       </main>
-      <AudioPlayer track={track} onClose={() => setTrack(null)} />
+      <AudioPlayer track={track} onClose={() => setTrack(null)} onNext={playNext} />
     </div>
   );
 }

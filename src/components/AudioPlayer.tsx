@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Play, Pause, RotateCcw, RotateCw, Moon, X } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 export type ActiveTrack = { bookId: number; bookTitle: string; coverUrl: string; author: string; chapterId: number; chapterTitle: string; audioUrl: string; bgmUrl?: string; content?: string; initialPos?: number };
-export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | null; onClose: () => void }) {
+export default function AudioPlayer({ track, onClose, onNext }: { track: ActiveTrack | null; onClose: () => void; onNext?: () => void }) {
   const ref = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [cur, setCur] = useState(0);
@@ -52,7 +52,7 @@ export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | n
   return (
     <div className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-800 bg-slate-950/95 p-3 text-white">
       <audio ref={bgmAudioRef} loop preload="auto" />
-      <audio ref={ref} preload="auto" onError={() => { setErr("Link MP3 mẫu bị chặn — Bấm nút xanh 🔊 Đọc AI bên phải để nghe ngay!"); }} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} onEnded={() => setPlaying(false)} />
+      <audio ref={ref} preload="auto" onError={() => { setErr("Link MP3 mẫu bị chặn — Bấm nút xanh 🔊 Đọc AI bên phải để nghe ngay!"); }} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} onEnded={() => { setPlaying(false); if (onNext) onNext(); }} />
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-amber-400">{track.chapterTitle}</p><p className="truncate text-xs text-slate-400">{err ? <span className="text-rose-400 font-semibold">{err}</span> : track.bookTitle}</p></div>
         <div className="flex items-center gap-4">

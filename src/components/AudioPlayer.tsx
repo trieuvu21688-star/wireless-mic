@@ -11,6 +11,31 @@ export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | n
   const [rate, setRate] = useState(1);
   const [sleep, setSleep] = useState(0);
   const [err, setErr] = useState("");
+  const [bgm, setBgm] = useState(false);
+  const bgmRef = useRef<{ ctx: AudioContext; timer: any } | null>(null);
+  useEffect(() => {
+    if (!bgm || !playing) {
+      if (bgmRef.current) { clearInterval(bgmRef.current.timer); bgmRef.current.ctx.close().catch(() => {}); bgmRef.current = null; }
+      return;
+    }
+    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    const ctx = new Ctx();
+    const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
+    let idx = 0;
+    const playPad = () => {
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = notes[idx++ % notes.length];
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + 1.2);
+      gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 3.8);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 4);
+    };
+    playPad();
+    const timer = setInterval(playPad, 3500);
+    bgmRef.current = { ctx, timer };
+    return () => { clearInterval(timer); ctx.close().catch(() => {}); bgmRef.current = null; };
+  }, [bgm, playing]);
   const supabase = createClient();
   const speakNow = () => { if (!track) return; if (!("speechSynthesis" in window)) { setErr("Trình duyệt không hỗ trợ đọc tự động"); return; } window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`Đang phát sách ${track.bookTitle}. ${track.chapterTitle}`); const vs = window.speechSynthesis.getVoices(); const vi = vs.find(v => v.lang.includes("vi")); if (vi) u.voice = vi; window.speechSynthesis.speak(u); setErr("Đang đọc bằng giọng AI trình duyệt..."); };
   useEffect(() => {
@@ -35,6 +60,7 @@ export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | n
           <span>{fmt(cur)} / {fmt(dur)}</span>
           <button onClick={() => { const n = rate >= 2 ? 0.75 : rate + 0.25; setRate(n); if (ref.current) ref.current.playbackRate = n; }} className="rounded bg-slate-800 px-2 py-1 font-bold text-amber-400">{rate}x</button>
           <button onClick={() => setSleep((p) => (p === 0 ? 15 : p === 15 ? 30 : 0))} className="rounded bg-slate-800 px-2 py-1 flex items-center gap-1"><Moon className="h-3 w-3" />{sleep > 0 ? sleep + "p" : "Ngủ"}</button>
+          <button onClick={() => setBgm(!bgm)} className={`flex items-center gap-1 rounded-xl border px-2.5 py-1.5 font-bold ${bgm ? "border-amber-400 bg-amber-500/20 text-amber-300" : "border-white/10 bg-white/5 text-slate-300"}`}>🎵 {bgm ? "Nhạc nền: Bật" : "Nhạc nền"}</button>
           <button onClick={speakNow} className="rounded bg-emerald-600 px-2 py-1 font-bold text-white hover:bg-emerald-500">🔊 Đọc AI</button>
           <button onClick={onClose} className="p-1 text-slate-400"><X className="h-4 w-4" /></button>
         </div>

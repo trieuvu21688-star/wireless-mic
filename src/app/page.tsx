@@ -48,7 +48,7 @@ export default function HomePage() {
   function playCh(b: any, ch: any) {
     if (b.access_type === "vip" && !ch.is_preview && !isVip) { alert("Chương này dành cho Hội viên VIP!"); return; }
     const sv = progMap[b.id];
-    setTrack({ bookId: b.id, bookTitle: b.title, coverUrl: b.cover_url, author: b.author, chapterId: ch.id, chapterTitle: ch.title, audioUrl: ch.audio_url, content: ch.content, initialPos: sv?.chapter_id === ch.id ? sv.position_seconds : 0 });
+    setTrack({ bookId: b.id, bookTitle: b.title, coverUrl: b.cover_url, author: b.author, chapterId: ch.id, chapterTitle: ch.title, audioUrl: ch.audio_url, bgmUrl: b.bgm_url, content: ch.content, initialPos: sv?.chapter_id === ch.id ? sv.position_seconds : 0 });
   }
 
   const filtered = books.filter((b) => (selCat === 0 || b.category_id === selCat) && (!search || b.title.toLowerCase().includes(search.toLowerCase()) || b.author.toLowerCase().includes(search.toLowerCase())));

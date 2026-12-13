@@ -9,6 +9,7 @@ export default function HomePage() {
   const supabase = createClient();
   const [cats, setCats] = useState<any[]>([]);
   const [books, setBooks] = useState<any[]>([]);
+  const [latestRecs, setLatestRecs] = useState<any[]>([]);
   const [selBook, setSelBook] = useState<any>(null);
   const [chapters, setChapters] = useState<any[]>([]);
   const [selCat, setSelCat] = useState(0);
@@ -27,6 +28,8 @@ export default function HomePage() {
       ]);
       if (c) setCats(c);
       if (b) setBooks(b);
+      const { data: recs } = await supabase.from("chapters").select("*, books(title, author, cover_url, bgm_url)").ilike("audio_url", "%/rec-%").order("id", { ascending: false }).limit(6);
+      if (recs) setLatestRecs(recs);
       if (auth?.user) {
         setUser(auth.user); if (auth.user.email?.toLowerCase() === "trieuvu21688@gmail.com") setIsVip(true);
         const [{ data: sub }, { data: pr }] = await Promise.all([
@@ -105,6 +108,19 @@ export default function HomePage() {
           </section>
         )}
 
+        {latestRecs.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-rose-400">🎙️ Bản ghi âm mới nhất ({latestRecs.length})</h2>
+            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+              {latestRecs.map((r) => (
+                <div key={r.id} onClick={() => setTrack({ bookId: r.book_id, bookTitle: r.books?.title || "Ghi âm", coverUrl: r.books?.cover_url || "https://picsum.photos", author: r.books?.author || "Admin", chapterId: r.id, chapterTitle: r.title, audioUrl: r.audio_url, bgmUrl: r.books?.bgm_url })} className="flex cursor-pointer items-center gap-3 rounded-2xl border border-rose-500/20 bg-rose-950/10 p-3 hover:border-rose-400 transition">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white shadow"><Play className="h-4 w-4 fill-white ml-0.5" /></div>
+                  <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{r.title}</p><p className="truncate text-xs text-slate-400">{r.books?.title || "Ghi âm & Podcast"}</p></div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         <div className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-white"><Flame className="h-5 w-5 text-amber-400" />Thư viện Sách Nói ({filtered.length})</h2>
           <div className="flex gap-2 overflow-x-auto pb-1">

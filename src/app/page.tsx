@@ -38,7 +38,7 @@ export default function HomePage() {
           <div className="flex gap-2 text-xs font-bold">
             <Link href="/vip" className="rounded-full bg-amber-500 px-3 py-2 text-slate-950 flex items-center gap-1"><Crown className="h-4 w-4" />{isVip ? "VIP" : "Nâng cấp VIP"}</Link>
             {user?.email?.toLowerCase() === "trieuvu21688@gmail.com" && <Link href="/admin" className="rounded-full bg-slate-800 px-3 py-2 flex items-center gap-1"><ShieldCheck className="h-4 w-4 text-emerald-400" />Admin</Link>}
-            <Link href="/auth" className="rounded-full bg-slate-800 px-3 py-2 flex items-center gap-1"><User className="h-4 w-4" />{user ? user.email?.split("@")[0] : "Đăng nhập"}</Link>
+            {user ? (<button onClick={async () => { await supabase.auth.signOut(); window.location.reload(); }} className="rounded-full bg-slate-800 px-3 py-2 text-rose-400 hover:bg-slate-700">Đăng xuất ({user.email?.split("@")[0]})</button>) : (<Link href="/auth" className="rounded-full bg-slate-800 px-3 py-2 flex items-center gap-1"><User className="h-4 w-4" />Đăng nhập</Link>)}
           </div>
         </div>
       </header>

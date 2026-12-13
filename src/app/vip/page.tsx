@@ -19,7 +19,14 @@ export default function VipPage() {
         <div className="grid gap-4 md:grid-cols-3">{[{ id: "monthly", name: "VIP 1 Tháng", price: 49000 }, { id: "yearly", name: "VIP 1 Năm", price: 399000 }, { id: "lifetime", name: "VIP Trọn Đời", price: 999000 }].map((p) => (
           <div key={p.id} className="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3"><h2 className="font-bold">{p.name}</h2><p className="text-2xl font-extrabold text-amber-400">{p.price.toLocaleString("vi-VN")}đ</p><button onClick={() => buy(p.id, p.price, p.name)} className="w-full rounded-lg bg-amber-500 py-2 text-xs font-bold text-slate-950">Chọn gói</button></div>
         ))}</div>
-        {order && <div className="rounded-2xl border border-amber-500 bg-slate-900 p-5 text-center space-y-2"><p className="font-bold text-amber-400">Mã đơn: {order.order_code} — Số tiền: {order.amount.toLocaleString("vi-VN")}đ</p><p className="text-xs text-slate-400">Chuyển khoản kèm nội dung mã đơn, Admin sẽ kích hoạt VIP ngay.</p></div>}
+        {order && (
+          <div className="rounded-2xl border border-amber-500 bg-slate-900 p-6 text-center space-y-3">
+            <p className="text-base font-bold text-amber-400">Quét mã VietQR để thanh toán gói {order.name}</p>
+            <p className="text-xs text-slate-300">Số tiền: <b>{order.amount.toLocaleString("vi-VN")}đ</b> • Nội dung CK: <b className="text-emerald-400">{order.order_code}</b></p>
+            <img src={`https://vietqr.io{order.amount}&addInfo=${order.order_code}`} alt="VietQR" className="mx-auto h-56 rounded-xl bg-white p-2 shadow-lg" />
+            <p className="text-xs text-slate-400">Giữ nguyên nội dung chuyển khoản <b className="text-white">{order.order_code}</b>, Admin sẽ kích hoạt VIP ngay sau khi nhận được tiền.</p>
+          </div>
+        )}
       </div>
     </div>
   );

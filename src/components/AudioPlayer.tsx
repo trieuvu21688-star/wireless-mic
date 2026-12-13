@@ -12,6 +12,7 @@ export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | n
   const [sleep, setSleep] = useState(0);
   const [err, setErr] = useState("");
   const supabase = createClient();
+  const speakNow = () => { if (!track) return; if (!("speechSynthesis" in window)) { setErr("Trình duyệt không hỗ trợ đọc tự động"); return; } window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`Đang phát sách ${track.bookTitle}. ${track.chapterTitle}`); const vs = window.speechSynthesis.getVoices(); const vi = vs.find(v => v.lang.includes("vi")); if (vi) u.voice = vi; window.speechSynthesis.speak(u); setErr("Đang đọc bằng giọng AI trình duyệt..."); };
   useEffect(() => {
     if (!track || !ref.current) return;
     const a = ref.current; a.src = track.audioUrl; a.currentTime = track.initialPos || 0; a.playbackRate = rate;
@@ -22,7 +23,7 @@ export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | n
   const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   return (
     <div className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-800 bg-slate-950/95 p-3 text-white">
-      <audio ref={ref} preload="auto" onError={() => setErr("Không tải được file MP3 — Hãy thử tạo file MP3 bằng AI trong Admin!")} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} onEnded={() => setPlaying(false)} />
+      <audio ref={ref} preload="auto" onError={() => { setErr("Link MP3 mẫu bị chặn — Bấm nút xanh 🔊 Đọc AI bên phải để nghe ngay!"); }} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} onEnded={() => setPlaying(false)} />
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-amber-400">{track.chapterTitle}</p><p className="truncate text-xs text-slate-400">{err ? <span className="text-rose-400 font-semibold">{err}</span> : track.bookTitle}</p></div>
         <div className="flex items-center gap-4">
@@ -34,7 +35,7 @@ export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | n
           <span>{fmt(cur)} / {fmt(dur)}</span>
           <button onClick={() => { const n = rate >= 2 ? 0.75 : rate + 0.25; setRate(n); if (ref.current) ref.current.playbackRate = n; }} className="rounded bg-slate-800 px-2 py-1 font-bold text-amber-400">{rate}x</button>
           <button onClick={() => setSleep((p) => (p === 0 ? 15 : p === 15 ? 30 : 0))} className="rounded bg-slate-800 px-2 py-1 flex items-center gap-1"><Moon className="h-3 w-3" />{sleep > 0 ? sleep + "p" : "Ngủ"}</button>
-          <button onClick={() => { if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(track.bookTitle + ". " + track.chapterTitle); u.lang = "vi-VN"; window.speechSynthesis.speak(u); setErr(""); } }} className="rounded bg-emerald-600 px-2 py-1 font-bold text-white hover:bg-emerald-500">🔊 Đọc AI</button>
+          <button onClick={speakNow} className="rounded bg-emerald-600 px-2 py-1 font-bold text-white hover:bg-emerald-500">🔊 Đọc AI</button>
           <button onClick={onClose} className="p-1 text-slate-400"><X className="h-4 w-4" /></button>
         </div>
       </div>

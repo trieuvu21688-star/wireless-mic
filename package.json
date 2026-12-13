@@ -1,8 +1,29 @@
 {
-  "name": "wireless-mic",
-  "version": "1.0.0",
+  "name": "tmp-app",
+  "version": "0.1.0",
   "private": true,
-  "description": "Cross-platform wireless microphone PWA with WebRTC",
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "express": "^4.21.2", "ws": "^8.18.0" }
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "lucide-react": "^1.91.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
 }

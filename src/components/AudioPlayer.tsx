@@ -1,0 +1,41 @@
+"use client";
+import React, { useEffect, useRef, useState } from "react";
+import { Play, Pause, RotateCcw, RotateCw, Moon, X } from "lucide-react";
+import { createClient } from "@/lib/supabase";
+export type ActiveTrack = { bookId: number; bookTitle: string; coverUrl: string; author: string; chapterId: number; chapterTitle: string; audioUrl: string; initialPos?: number };
+export default function AudioPlayer({ track, onClose }: { track: ActiveTrack | null; onClose: () => void }) {
+  const ref = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [cur, setCur] = useState(0);
+  const [dur, setDur] = useState(0);
+  const [rate, setRate] = useState(1);
+  const [sleep, setSleep] = useState(0);
+  const supabase = createClient();
+  useEffect(() => {
+    if (!track || !ref.current) return;
+    const a = ref.current; a.src = track.audioUrl; a.currentTime = track.initialPos || 0; a.playbackRate = rate;
+    a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+  }, [track]);
+  useEffect(() => { if (sleep <= 0) return; const t = setTimeout(() => { ref.current?.pause(); setPlaying(false); setSleep(0); }, sleep * 60000); return () => clearTimeout(t); }, [sleep]);
+  if (!track) return null;
+  const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  return (
+    <div className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-800 bg-slate-950/95 p-3 text-white">
+      <audio ref={ref} onTimeUpdate={(e) => setCur(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} onEnded={() => setPlaying(false)} />
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-amber-400">{track.chapterTitle}</p><p className="truncate text-xs text-slate-400">{track.bookTitle}</p></div>
+        <div className="flex items-center gap-4">
+          <button onClick={() => { if (ref.current) ref.current.currentTime = Math.max(0, ref.current.currentTime - 15); }} className="text-xs flex items-center gap-1"><RotateCcw className="h-4 w-4" />15s</button>
+          <button onClick={() => { if (!ref.current) return; if (playing) { ref.current.pause(); setPlaying(false); } else { ref.current.play(); setPlaying(true); } }} className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500 text-slate-950">{playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}</button>
+          <button onClick={() => { if (ref.current) ref.current.currentTime = Math.min(dur, ref.current.currentTime + 15); }} className="text-xs flex items-center gap-1">15s<RotateCw className="h-4 w-4" /></button>
+        </div>
+        <div className="flex items-center gap-2 text-xs">
+          <span>{fmt(cur)} / {fmt(dur)}</span>
+          <button onClick={() => { const n = rate >= 2 ? 0.75 : rate + 0.25; setRate(n); if (ref.current) ref.current.playbackRate = n; }} className="rounded bg-slate-800 px-2 py-1 font-bold text-amber-400">{rate}x</button>
+          <button onClick={() => setSleep((p) => (p === 0 ? 15 : p === 15 ? 30 : 0))} className="rounded bg-slate-800 px-2 py-1 flex items-center gap-1"><Moon className="h-3 w-3" />{sleep > 0 ? sleep + "p" : "Ngủ"}</button>
+          <button onClick={onClose} className="p-1 text-slate-400"><X className="h-4 w-4" /></button>
+        </div>
+      </div>
+    </div>
+  );
+}

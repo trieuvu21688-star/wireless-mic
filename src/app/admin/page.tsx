@@ -1,0 +1,27 @@
+"use client";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase";
+export default function AdminPage() {
+  const supabase = createClient();
+  const [books, setBooks] = useState<any[]>([]); const [orders, setOrders] = useState<any[]>([]);
+  const [title, setTitle] = useState(""); const [author, setAuthor] = useState(""); const [coverUrl, setCoverUrl] = useState(""); const [accessType, setAccessType] = useState("free");
+  const [bookId, setBookId] = useState(""); const [chTitle, setChTitle] = useState(""); const [audioUrl, setAudioUrl] = useState("");
+  async function load() { const [{ data: b }, { data: o }] = await Promise.all([supabase.from("books").select("*").order("id", { ascending: false }), supabase.from("payment_orders").select("*").order("id", { ascending: false })]); setBooks(b || []); setOrders(o || []); }
+  useEffect(() => { void load(); }, []);
+  async function addBook(e: React.FormEvent) { e.preventDefault(); await supabase.from("books").insert({ category_id: 1, title, author, cover_url: coverUrl || "https://unsplash.com", access_type: accessType }); setTitle(""); setAuthor(""); setCoverUrl(""); void load(); }
+  async function addCh(e: React.FormEvent) { e.preventDefault(); await supabase.from("chapters").insert({ book_id: Number(bookId), chapter_number: 1, title: chTitle, audio_url: audioUrl, duration_seconds: 300, is_preview: true }); setChTitle(""); setAudioUrl(""); alert("Đã thêm chương!"); }
+  async function approve(o: any) { const exp = new Date(); exp.setDate(exp.getDate() + (o.plan_type === "yearly" ? 365 : o.plan_type === "lifetime" ? 36500 : 30)); await supabase.from("subscriptions").upsert({ user_id: o.user_id, plan_type: o.plan_type, expires_at: exp.toISOString() }); await supabase.from("payment_orders").update({ status: "paid" }).eq("id", o.id); void load(); }
+  return (
+    <div className="min-h-screen bg-slate-950 p-6 text-white">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="flex justify-between"><h1 className="text-2xl font-bold text-emerald-400">Admin Studio</h1><Link href="/" className="rounded bg-slate-800 px-3 py-1.5 text-xs">← Trang chủ</Link></div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <form onSubmit={addBook} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4"><h2 className="font-bold text-amber-400">Thêm sách mới</h2><input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tên sách" className="w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm" /><input required value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Tác giả" className="w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm" /><input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} placeholder="Link ảnh bìa" className="w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm" /><select value={accessType} onChange={(e) => setAccessType(e.target.value)} className="w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm"><option value="free">Miễn phí</option><option value="vip">VIP</option></select><button className="w-full rounded bg-amber-500 py-2 text-sm font-bold text-slate-950">Đăng sách</button></form>
+          <form onSubmit={addCh} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4"><h2 className="font-bold text-emerald-400">Thêm chương MP3</h2><select required value={bookId} onChange={(e) => setBookId(e.target.value)} className="w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm"><option value="">-- Chọn sách --</option>{books.map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}</select><input required value={chTitle} onChange={(e) => setChTitle(e.target.value)} placeholder="Tên chương" className="w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm" /><input required value={audioUrl} onChange={(e) => setAudioUrl(e.target.value)} placeholder="Link MP3" className="w-full rounded border border-slate-700 bg-slate-950 p-2 text-sm" /><button className="w-full rounded bg-emerald-500 py-2 text-sm font-bold text-slate-950">Thêm chương</button></form>
+        </div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-2"><h2 className="font-bold text-amber-400">Duyệt đơn VIP ({orders.length})</h2>{orders.map((o) => <div key={o.id} className="flex justify-between border-b border-slate-800 py-2 text-xs"><span>{o.order_code} • {o.plan_type} • {Number(o.amount).toLocaleString("vi-VN")}đ</span>{o.status === "pending" ? <button onClick={() => approve(o)} className="rounded bg-emerald-600 px-3 py-1 font-bold">Kích hoạt VIP</button> : <span className="text-emerald-400">Đã duyệt</span>}</div>)}</div>
+      </div>
+    </div>
+  );
+}

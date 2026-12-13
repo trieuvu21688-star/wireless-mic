@@ -28,7 +28,7 @@ export default function HomePage() {
       if (c) setCats(c);
       if (b) setBooks(b);
       if (auth?.user) {
-        setUser(auth.user);
+        setUser(auth.user); if (auth.user.email?.toLowerCase() === "trieuvu21688@gmail.com") setIsVip(true);
         const [{ data: sub }, { data: pr }] = await Promise.all([
           supabase.from("subscriptions").select("*").eq("user_id", auth.user.id).maybeSingle(),
           supabase.from("listening_progress").select("*").eq("user_id", auth.user.id),

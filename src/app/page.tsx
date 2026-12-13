@@ -45,6 +45,14 @@ export default function HomePage() {
     setChapters(data || []);
   }
 
+  function playPrev() {
+    if (!track || chapters.length === 0) return;
+    const idx = chapters.findIndex((c) => c.id === track.chapterId);
+    if (idx > 0) {
+      const b = books.find((x) => x.id === track.bookId) || selBook;
+      if (b) playCh(b, chapters[idx - 1]);
+    }
+  }
   function playNext() {
     if (!track || chapters.length === 0) return;
     const idx = chapters.findIndex((c) => c.id === track.chapterId);
@@ -150,7 +158,7 @@ export default function HomePage() {
           </div>
         )}
       </main>
-      <AudioPlayer track={track} onClose={() => setTrack(null)} onNext={playNext} />
+      <AudioPlayer track={track} onClose={() => setTrack(null)} onPrev={chapters.findIndex((c) => c.id === track?.chapterId) > 0 ? playPrev : undefined} onNext={chapters.findIndex((c) => c.id === track?.chapterId) < chapters.length - 1 ? playNext : undefined} />
     </div>
   );
 }

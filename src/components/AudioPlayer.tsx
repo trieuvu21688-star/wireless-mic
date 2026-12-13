@@ -1,9 +1,9 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { Play, Pause, RotateCcw, RotateCw, Moon, X } from "lucide-react";
+import { SkipBack, SkipForward, Play, Pause, RotateCcw, RotateCw, Moon, X } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 export type ActiveTrack = { bookId: number; bookTitle: string; coverUrl: string; author: string; chapterId: number; chapterTitle: string; audioUrl: string; bgmUrl?: string; content?: string; initialPos?: number };
-export default function AudioPlayer({ track, onClose, onNext }: { track: ActiveTrack | null; onClose: () => void; onNext?: () => void }) {
+export default function AudioPlayer({ track, onClose, onNext, onPrev }: { track: ActiveTrack | null; onClose: () => void; onNext?: () => void; onPrev?: () => void }) {
   const ref = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [cur, setCur] = useState(0);
@@ -56,9 +56,9 @@ export default function AudioPlayer({ track, onClose, onNext }: { track: ActiveT
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-amber-400">{track.chapterTitle}</p><p className="truncate text-xs text-slate-400">{err ? <span className="text-rose-400 font-semibold">{err}</span> : track.bookTitle}</p></div>
         <div className="flex items-center gap-4">
-          <button onClick={() => { if (ref.current) ref.current.currentTime = Math.max(0, ref.current.currentTime - 15); }} className="text-xs flex items-center gap-1"><RotateCcw className="h-4 w-4" />15s</button>
+          <button onClick={onPrev} disabled={!onPrev} className="text-slate-300 hover:text-amber-400 disabled:opacity-30"><SkipBack className="h-4 w-4" /></button><button onClick={() => { if (ref.current) ref.current.currentTime = Math.max(0, ref.current.currentTime - 15); }} className="text-xs flex items-center gap-1"><RotateCcw className="h-4 w-4" />15s</button>
           <button onClick={() => { if (!ref.current) return; if (playing) { ref.current.pause(); setPlaying(false); } else { ref.current.play(); setPlaying(true); } }} className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500 text-slate-950">{playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}</button>
-          <button onClick={() => { if (ref.current) ref.current.currentTime = Math.min(dur, ref.current.currentTime + 15); }} className="text-xs flex items-center gap-1">15s<RotateCw className="h-4 w-4" /></button>
+          <button onClick={() => { if (ref.current) ref.current.currentTime = Math.min(dur, ref.current.currentTime + 15); }} className="text-xs flex items-center gap-1">15s<RotateCw className="h-4 w-4" /></button><button onClick={onNext} disabled={!onNext} className="text-slate-300 hover:text-amber-400 disabled:opacity-30"><SkipForward className="h-4 w-4" /></button>
         </div>
         <div className="flex items-center gap-2 text-xs">
           <span>{fmt(cur)} / {fmt(dur)}</span>

@@ -37,7 +37,7 @@ export default function HomePage() {
           <div className="relative flex-1 max-w-md"><Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm sách..." className="w-full rounded-full bg-slate-900 border border-slate-800 pl-9 pr-4 py-1.5 text-sm" /></div>
           <div className="flex gap-2 text-xs font-bold">
             <Link href="/vip" className="rounded-full bg-amber-500 px-3 py-2 text-slate-950 flex items-center gap-1"><Crown className="h-4 w-4" />{isVip ? "VIP" : "Nâng cấp VIP"}</Link>
-            <Link href="/admin" className="rounded-full bg-slate-800 px-3 py-2 flex items-center gap-1"><ShieldCheck className="h-4 w-4 text-emerald-400" />Admin</Link>
+            {user?.email?.toLowerCase() === "trieuvu21688@gmail.com" && <Link href="/admin" className="rounded-full bg-slate-800 px-3 py-2 flex items-center gap-1"><ShieldCheck className="h-4 w-4 text-emerald-400" />Admin</Link>}
             <Link href="/auth" className="rounded-full bg-slate-800 px-3 py-2 flex items-center gap-1"><User className="h-4 w-4" />{user ? user.email?.split("@")[0] : "Đăng nhập"}</Link>
           </div>
         </div>

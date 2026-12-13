@@ -4,14 +4,18 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase";
 export default function AdminPage() {
   const supabase = createClient();
+  const ADMIN_EMAIL = "trieuvu21688@gmail.com";
+  const [allowed, setAllowed] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [books, setBooks] = useState<any[]>([]); const [orders, setOrders] = useState<any[]>([]);
   const [title, setTitle] = useState(""); const [author, setAuthor] = useState(""); const [coverUrl, setCoverUrl] = useState(""); const [accessType, setAccessType] = useState("free");
   const [bookId, setBookId] = useState(""); const [chTitle, setChTitle] = useState(""); const [audioUrl, setAudioUrl] = useState("");
   async function load() { const [{ data: b }, { data: o }] = await Promise.all([supabase.from("books").select("*").order("id", { ascending: false }), supabase.from("payment_orders").select("*").order("id", { ascending: false })]); setBooks(b || []); setOrders(o || []); }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (user?.email?.toLowerCase() === ADMIN_EMAIL) { setAllowed(true); await load(); } else { window.location.href = "/"; } setChecking(false); })(); }, []);
   async function addBook(e: React.FormEvent) { e.preventDefault(); await supabase.from("books").insert({ category_id: 1, title, author, cover_url: coverUrl || "https://unsplash.com", access_type: accessType }); setTitle(""); setAuthor(""); setCoverUrl(""); void load(); }
   async function addCh(e: React.FormEvent) { e.preventDefault(); await supabase.from("chapters").insert({ book_id: Number(bookId), chapter_number: 1, title: chTitle, audio_url: audioUrl, duration_seconds: 300, is_preview: true }); setChTitle(""); setAudioUrl(""); alert("Đã thêm chương!"); }
   async function approve(o: any) { const exp = new Date(); exp.setDate(exp.getDate() + (o.plan_type === "yearly" ? 365 : o.plan_type === "lifetime" ? 36500 : 30)); await supabase.from("subscriptions").upsert({ user_id: o.user_id, plan_type: o.plan_type, expires_at: exp.toISOString() }); await supabase.from("payment_orders").update({ status: "paid" }).eq("id", o.id); void load(); }
+  if (checking || !allowed) return <div className="flex min-h-screen items-center justify-center bg-slate-950 text-sm text-slate-400">Đang kiểm tra quyền quản trị...</div>;
   return (
     <div className="min-h-screen bg-slate-950 p-6 text-white">
       <div className="mx-auto max-w-5xl space-y-6">
